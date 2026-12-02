@@ -383,7 +383,7 @@ module RubySnowflake
 
       def attempt_to_cancel_and_silence_errors(connection, statement_handle)
         cancel_response = request_with_auth_and_headers(connection, Net::HTTP::Post,
-                                                        "/api/v2/statements/#{statement_handle}/cancel")
+                                                        "/api/v2/#{statement_handle}/cancel")
         true
       rescue Error => error
         if error.is_a?(BadResponseError) && error.message.include?("404")

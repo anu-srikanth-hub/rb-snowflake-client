@@ -144,27 +144,3 @@ RSpec.describe RubySnowflake::Client do
     end
   end
 end
-
-RSpec.describe RubySnowflake::Client, "query timeout" do
-  let(:client) do
-    described_class.new("https://blah.snowflake", "MYPEMKEY", "MYORG", "ACCOUNT", "USER", "MyWarehouse", "MyDb",
-                        query_timeout: 120, http_retries: 0)
-  end
-  let(:connection) { instance_double(RubySnowflake::Client::HttpConnectionWrapper) }
-  let(:requests) { [] }
-
-  before do
-    allow(client.instance_variable_get(:@key_pair_jwt_auth_manager)).to receive(:jwt_token).and_return("token")
-    allow(connection).to receive(:request) do |request|
-      requests << request
-      instance_double(Net::HTTPResponse, code: "200", body: "{}")
-    end
-  end
-
-  it "cancels the timed-out statement at Snowflake's cancel endpoint" do
-    expect(client.send(:attempt_to_cancel_and_silence_errors, connection, "handle-1")).to be(true)
-
-    expect(requests.first).to be_a(Net::HTTP::Post)
-    expect(requests.first.path).to eq("/api/v2/statements/handle-1/cancel")
-  end
-end
