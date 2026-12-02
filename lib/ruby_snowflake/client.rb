@@ -203,9 +203,12 @@ module RubySnowflake
     #
     # Snowflake keeps running the statement and enforces query_timeout server-side, so nothing is
     # left running if the caller goes away. Check back with #statement_result from any process
-    # that uses the same credentials; results stay available for 24 hours. Pass the same
-    # request_id when retrying a submit so Snowflake runs the statement only once.
-    def submit(query, warehouse: nil, database: nil, schema: nil, bindings: nil, role: nil, query_name: nil, query_timeout: nil, parameters: nil, request_id: SecureRandom.uuid)
+    # that uses the same credentials; results stay available for 24 hours.
+    #
+    # request_id must be a UUID. To resubmit after an unclear failure, pass the same request_id
+    # with resubmit: true; Snowflake then skips the statement if the first submit already ran it.
+    # Snowflake only checks for the earlier request when resubmit is set.
+    def submit(query, warehouse: nil, database: nil, schema: nil, bindings: nil, role: nil, query_name: nil, query_timeout: nil, parameters: nil, request_id: SecureRandom.uuid, resubmit: false)
       warehouse ||= @default_warehouse
       database ||= @default_database
       role ||= @default_role
@@ -222,7 +225,7 @@ module RubySnowflake
             request_with_auth_and_headers(
               connection,
               Net::HTTP::Post,
-              "/api/v2/statements?requestId=#{request_id}&async=true",
+              "/api/v2/statements?requestId=#{request_id}&async=true#{"&retry=true" if resubmit}",
               request_body.to_json
             )
           end

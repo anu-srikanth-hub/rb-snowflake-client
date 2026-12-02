@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## Unreleased
 ### Added
-- `submit`, `statement_result` and `cancel` for running statements asynchronously with the SQL API.
+- `submit`, `statement_result` and `cancel` for running statements asynchronously with the SQL API. `submit(..., resubmit: true)` resubmits by `request_id` without running the statement twice.
 ### Fixed
 - Timed-out queries are now cancelled. The cancel request used `/api/v2/<handle>/cancel`, which returns 404, instead of `/api/v2/statements/<handle>/cancel`.
 

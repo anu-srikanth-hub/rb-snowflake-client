@@ -60,6 +60,12 @@ RSpec.describe RubySnowflake::Client do
       expect(requests.first.path).to match(%r{\A/api/v2/statements\?requestId=[0-9a-f-]{36}&async=true\z})
     end
 
+    it "asks Snowflake to dedupe a resubmit by request id" do
+      client.submit("SELECT 1", request_id: "req-1", resubmit: true)
+
+      expect(requests.first.path).to eq("/api/v2/statements?requestId=req-1&async=true&retry=true")
+    end
+
     it "sends a per-statement timeout for Snowflake to enforce" do
       client.submit("SELECT 1", query_timeout: 7200)
 
